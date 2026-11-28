@@ -55,7 +55,7 @@ jobs:
     runs-on: ubuntu-latest
     timeout-minutes: 340
     env:
-      REPO_ORIGIN: https://github.com/Haylin2/h-dashboard.git
+      REPO_ORIGIN: https://github.com/sadeghbiglar/h-dashboard.git
       WF_NAME: ara1
       OPENCODE_MODELS: ${{ vars.OPENCODE_DEFAULT_MODELS }}
       NINE_ROUTER_API_KEY: ${{ secrets.HERMES_CUSTOM_API_KEY }}
@@ -188,8 +188,8 @@ jobs:
           cd h-dashboard
 
           # Set git identity for commits
-          git config user.name "Haylin2"
-          git config user.email "Haylin2@users.noreply.github.com"
+          git config user.name "sadeghbiglar"
+          git config user.email "sadeghbiglar@users.noreply.github.com"
 
           # Fetch latest origin/beta
           git fetch origin beta
@@ -316,7 +316,7 @@ jobs:
           # Make sure the data dir exists
           mkdir -p ~/.9router/db
           # The 9router db lives in the private keys repo
-          # (Haylin2/my-9router, file 9router.sqlite at root) — one
+          # (sadeghbiglar/my-9router, file 9router.sqlite at root) — one
           # shared db for this account. It is fetched fresh on every
           # boot; nothing is read from opencode/instances/<wf>/ any
           # more, and the db is never written back (keys must not
@@ -324,15 +324,15 @@ jobs:
           # the keys repo or the file is unreachable — a silent
           # fresh start would boot a keyless router.
           KEYS_TMP="$(mktemp -d)"
-          if ! git clone --depth 1 "https://x-access-token:${GH_TOKEN}@github.com/Haylin2/my-9router.git" "$KEYS_TMP"; then
-            echo '::error::could not clone Haylin2/my-9router — check the repo exists and MY_PAT can read it'
+          if ! git clone --depth 1 "https://x-access-token:${GH_TOKEN}@github.com/sadeghbiglar/my-9router.git" "$KEYS_TMP"; then
+            echo '::error::could not clone sadeghbiglar/my-9router — check the repo exists and MY_PAT can read it'
             exit 1
           fi
           if [ -f "$KEYS_TMP/9router.sqlite" ]; then
             cp "$KEYS_TMP/9router.sqlite" ~/.9router/db/data.sqlite
             echo '✅ Restored 9router data.sqlite from keys repo'
           else
-            echo '::error::9router.sqlite not found in Haylin2/my-9router'
+            echo '::error::9router.sqlite not found in sadeghbiglar/my-9router'
             exit 1
           fi
           rm -rf "$KEYS_TMP"
@@ -756,7 +756,7 @@ jobs:
                   _cu_base = _cu_base + "/v1"
           # 9router provider: this machine's own 9router on
           # http://127.0.0.1:20128 (step 12 restores its db from the
-          # private keys repo Haylin2/my-9router). OpenCode talks
+          # private keys repo sadeghbiglar/my-9router). OpenCode talks
           # to it as an OpenAI-compatible provider; the model is the
           # `code` combo, addressed by name — 9router routes it
           # across the combo's models. The key comes from the
@@ -1075,7 +1075,7 @@ jobs:
           GH_TOKEN: ${{ secrets.MY_PAT }}
         run: |
           # Back up the live 9router db into the private keys repo
-          # (Haylin2/my-9router, file 9router.sqlite) so keys/combos
+          # (sadeghbiglar/my-9router, file 9router.sqlite) so keys/combos
           # added or changed during this run survive shutdown. Runs
           # on every shutdown (cancel/timeout included) via
           # if: always(). 9router is stopped first so SQLite
@@ -1113,7 +1113,7 @@ jobs:
           # at the same time can win the race on the same file.
           for attempt in 1 2 3; do
             KEYS_TMP="$(mktemp -d)"
-            if git clone --depth 1 --branch main "https://x-access-token:${GH_TOKEN}@github.com/Haylin2/my-9router.git" "$KEYS_TMP"; then
+            if git clone --depth 1 --branch main "https://x-access-token:${GH_TOKEN}@github.com/sadeghbiglar/my-9router.git" "$KEYS_TMP"; then
               cp "$TMP_DB" "$KEYS_TMP/9router.sqlite" || continue
               cd "$KEYS_TMP" || continue
               git add 9router.sqlite || continue
@@ -1121,9 +1121,9 @@ jobs:
                 echo '✅ 9router db unchanged — nothing to back up'
                 exit 0
               fi
-              if git -c user.name="Haylin2" -c user.email="Haylin2@users.noreply.github.com" commit -m "Backup 9router db from ${WF_NAME} (run ${GITHUB_RUN_ID})"; then
+              if git -c user.name="sadeghbiglar" -c user.email="sadeghbiglar@users.noreply.github.com" commit -m "Backup 9router db from ${WF_NAME} (run ${GITHUB_RUN_ID})"; then
                 if git push origin main; then
-                  echo "✅ 9router db backed up to Haylin2/my-9router (attempt $attempt)"
+                  echo "✅ 9router db backed up to sadeghbiglar/my-9router (attempt $attempt)"
                   exit 0
                 fi
                 echo "⚠️ push failed (attempt $attempt) — retrying"
